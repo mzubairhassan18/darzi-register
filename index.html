@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F766E">
+<meta name="description" content="Darzi Register — offline tailor shop order & measurement app">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Darzi Register</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/naskh.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body x-data="app" x-cloak>
+
+<!-- splash -->
+<div class="splash" x-show="!ready">
+  <img src="icons/icon-192.png" alt="" width="72" height="72">
+  <div class="splash-name">Darzi Register</div>
+</div>
+
+<!-- ============ FIRST RUN SETUP ============ -->
+<template x-if="ready && phase === 'setup'">
+  <div class="screen center">
+    <div class="setup-card">
+      <img src="icons/icon-192.png" alt="" width="56" height="56">
+      <h1 x-text="t('setupTitle')"></h1>
+      <p class="muted" x-text="t('setupSub')"></p>
+
+      <!-- step 1: language -->
+      <div x-show="su.step === 1" class="setup-step">
+        <div class="lang-cards">
+          <button class="lang-card" :class="{on: su.lang==='en'}" @click="su.lang='en'; setLang('en')">
+            <span class="lc-big">English</span>
+            <span class="lc-small">Name · Mobile · Length</span>
+          </button>
+          <button class="lang-card" :class="{on: su.lang==='ur'}" @click="su.lang='ur'; setLang('ur')">
+            <span class="lc-big">اردو</span>
+            <span class="lc-small">نام · موبائل · لمبائی</span>
+          </button>
+        </div>
+        <button class="btn primary big" @click="su.step=2">→</button>
+      </div>
+
+      <!-- step 2: shop + PIN -->
+      <div x-show="su.step === 2" class="setup-step">
+        <label class="fld"><span x-text="t('shopName')"></span>
+          <input type="text" x-model="su.name" :placeholder="t('shopNamePh')" autocomplete="organization"></label>
+        <label class="fld"><span x-text="t('yourPhone')"></span>
+          <input type="tel" inputmode="tel" x-model="su.phone" :placeholder="t('yourPhonePh')" autocomplete="tel"></label>
+        <div class="grid2">
+          <label class="fld"><span x-text="t('createPin')"></span>
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" x-model="su.pin" class="pin-input"></label>
+          <label class="fld"><span x-text="t('confirmPin')"></span>
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" x-model="su.pin2" class="pin-input"></label>
+        </div>
+        <div class="err-msg" x-show="su.err" x-text="su.err"></div>
+        <div class="row-gap">
+          <button class="btn ghost" @click="su.step=1" x-text="t('back')"></button>
+          <button class="btn primary big grow" @click="finishSetup()" x-text="t('start')"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- ============ PIN LOCK ============ -->
+<template x-if="ready && phase === 'lock'">
+  <div class="screen center">
+    <div class="lock-card" :key="shake">
+      <img src="icons/icon-192.png" alt="" width="48" height="48">
+      <div class="lock-shop" x-text="shop.name"></div>
+      <div class="lock-title" x-text="t('enterPin')"></div>
+      <div class="dots" :class="{err: lockErr}">
+        <i :class="{on: lockPin.length>=1}"></i><i :class="{on: lockPin.length>=2}"></i>
+        <i :class="{on: lockPin.length>=3}"></i><i :class="{on: lockPin.length>=4}"></i>
+      </div>
+      <div class="err-msg" x-show="lockErr" x-text="t('wrongPin')"></div>
+      <div class="keypad">
+        <button @click="lockKey('1')">1</button><button @click="lockKey('2')">2</button><button @click="lockKey('3')">3</button>
+        <button @click="lockKey('4')">4</button><button @click="lockKey('5')">5</button><button @click="lockKey('6')">6</button>
+        <button @click="lockKey('7')">7</button><button @click="lockKey('8')">8</button><button @click="lockKey('9')">9</button>
+        <button class="kp-fn" @click="lockKey('del')">⌫</button><button @click="lockKey('0')">0</button><button class="kp-fn" @click="lockPin=''">C</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- ============ MAIN APP ============ -->
+<template x-if="ready && phase === 'app'">
+<div class="app">
+
+  <!-- fixed top bar -->
+  <header class="topbar">
+    <div class="topbar-shop">
+      <img class="brand" src="icons/icon-192.png" alt="" width="26" height="26">
+      <span class="shopname" x-text="shop.name || t('appName')"></span>
+      <span class="net" :class="online ? 'on' : 'off'" x-text="online ? t('online') : t('offline')"></span>
+    </div>
+    <div class="topbar-actions">
+      <span class="tok-badge" x-show="route.name==='new' || route.name==='review'" x-text="'#'+nextTokenPreview"></span>
+      <span class="tok-badge" x-show="route.name==='order' && detailOrder" x-text="'#'+(detailOrder ? detailOrder.token : '')"></span>
+      <button class="langbtn" @click="toggleLang()" x-text="t('langSwitch')"></button>
+      <button class="iconbtn" @click="lockNow()" :title="t('lockNow')" :aria-label="t('lockNow')">🔒</button>
+    </div>
+  </header>
+
+  <main class="pages">
+
+    <!-- ================= ORDERS ================= -->
+    <section class="page" x-show="route.name==='orders'">
+      <div class="stats">
+        <div class="stat"><b x-text="stats.pending"></b><span x-text="t('pending')"></span></div>
+        <div class="stat due"><b x-text="stats.dueToday"></b><span>📅 <span x-text="t('dueToday')"></span></span></div>
+        <div class="stat over"><b x-text="stats.overdue"></b><span>⚠️ <span x-text="t('overdue')"></span></span></div>
+      </div>
+
+      <div class="searchrow">
+        <input type="search" x-model="searchQ" :placeholder="t('searchHint')" :aria-label="t('search')">
+      </div>
+
+      <div class="chips" role="tablist">
+        <template x-for="f in filters" :key="f.k">
+          <button class="chip" :class="{on: filter===f.k}" @click="filter=f.k">
+            <span x-text="t(f.t)"></span><span class="chip-n" x-text="filterCount(f.k)"></span>
+          </button>
+        </template>
+      </div>
+
+      <div class="orderlist">
+        <template x-for="o in filteredOrders" :key="o.id">
+          <article class="ordercard" @click="go('#/order/'+o.id)">
+            <div class="oc-row1">
+              <span class="tok" x-text="'#'+o.token"></span>
+              <span class="oc-name" x-text="o.name"></span>
+              <button class="status-pill" :class="'st-'+o.status" @click.stop="advance(o)"
+                      :title="t('statusAdvance')" :aria-label="t('statusAdvance')">
+                <span class="sp-ico" x-text="statusIcon(o)"></span>
+                <span x-text="statusLabel(o)"></span>
+              </button>
+            </div>
+            <div class="oc-row2">
+              <span class="oc-pieces" x-text="piecesLabel(o)"></span>
+              <span class="oc-suits" x-text="'×'+o.suits"></span>
+              <span class="oc-type muted" x-text="t(o.orderType==='alteration'?'alteration':'newStitch')"></span>
+            </div>
+            <div class="oc-row3">
+              <span class="oc-due" :class="dueClass(o)" x-text="dueLabel(o)"></span>
+              <span class="oc-bal" :class="{paid: !o.balance}" x-text="balanceLabel(o)"></span>
+            </div>
+          </article>
+        </template>
+
+        <div class="empty" x-show="!filteredOrders.length">
+          <div class="empty-ico">🧵</div>
+          <div x-text="searchQ ? t('noResults') : t('noOrders')"></div>
+          <div class="muted small" x-show="!searchQ" x-text="t('noOrdersHint')"></div>
+        </div>
+      </div>
+
+      <button class="fab" @click="go('#/new')" :aria-label="t('newOrder')">＋<span class="fab-lbl" x-text="t('newOrder')"></span></button>
+    </section>
+
+    <!-- ================= NEW ORDER FORM ================= -->
+    <section class="page formpage" x-show="route.name==='new' && form">
+      <div class="draft-banner" x-show="draftNotice">
+        <span>📄 <span x-text="t('draftRestored')"></span></span>
+        <button class="linkbtn" @click="discardDraft()" x-text="t('discardDraft')"></button>
+      </div>
+
+      <!-- Card 1: Customer -->
+      <div class="card">
+        <h2 class="card-h"><span class="card-n">1</span><span x-text="t('cardCustomer')"></span></h2>
+        <div class="grid2">
+          <label class="fld" :class="{err: formErr && !form.name.trim()}">
+            <span x-text="t('name')"></span>
+            <input type="text" x-model="form.name" :placeholder="t('namePh')" autocomplete="off">
+          </label>
+          <label class="fld" :class="{err: formErr && normPhone(form.phone).length<10}">
+            <span x-text="t('mobile')"></span>
+            <input type="tel" inputmode="tel" x-model="form.phone" @input="phoneChanged()" :placeholder="t('mobilePh')" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="seg">
+          <button type="button" :class="{on: form.profile==='gents'}" @click="form.profile='gents'">
+            <span x-text="t('gents')"></span></button>
+          <button type="button" :class="{on: form.profile==='ladies'}" @click="form.profile='ladies'">
+            <span x-text="t('ladies')"></span></button>
+        </div>
+
+        <div class="banner" x-show="retBanner && matchedCust">
+          <span>👤 <span x-text="t('returning')"></span></span>
+          <span class="banner-actions">
+            <button class="btn primary sm" @click="loadCustomerIntoForm(matchedCust)" x-text="t('loadOld')"></button>
+            <button class="btn ghost sm" @click="retBanner=false" x-text="t('dismiss')"></button>
+          </span>
+        </div>
+
+        <div class="searchbox">
+          <input type="search" x-model="searchQ" :placeholder="t('searchHint')" :aria-label="t('search')" autocomplete="off">
+          <div class="hits" x-show="searchQ && searchHits.length">
+            <template x-for="(h,i) in searchHits" :key="i">
+              <button type="button" class="hit" @click="pickHit(h)">
+                <span x-text="h.type==='cust' ? h.c.name + ' · ' + h.c.phone : '#'+h.o.token+' · '+h.o.name"></span>
+                <span class="hit-go">→</span>
+              </button>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Order -->
+      <div class="card">
+        <h2 class="card-h"><span class="card-n">2</span><span x-text="t('cardOrder')"></span></h2>
+
+        <div class="fld-lbl" x-text="t('pieces')"></div>
+        <div class="chips wrap">
+          <template x-for="p in PIECES" :key="p.k">
+            <button type="button" class="chip big" :class="{on: form.pieces.includes(p.k)}" @click="setPiece(p.k)"
+                    x-text="lang==='ur' ? p.ur : p.en"></button>
+          </template>
+        </div>
+
+        <div class="grid2 mt">
+          <div>
+            <div class="fld-lbl" x-text="t('orderType')"></div>
+            <div class="seg">
+              <button type="button" :class="{on: form.orderType==='new'}" @click="form.orderType='new'" x-text="t('newStitch')"></button>
+              <button type="button" :class="{on: form.orderType==='alteration'}" @click="form.orderType='alteration'" x-text="t('alteration')"></button>
+            </div>
+          </div>
+          <div>
+            <div class="fld-lbl" x-text="t('suits')"></div>
+            <div class="stepper">
+              <button type="button" class="stepbtn" @click="suitStep(-1)">−</button>
+              <span class="suit-n" x-text="form.suits"></span>
+              <button type="button" class="stepbtn" @click="suitStep(1)">＋</button>
+            </div>
+          </div>
+        </div>
+
+        <label class="fld mt" :class="{err: formErr && !form.deliveryDate}">
+          <span x-text="t('deliveryDate')"></span>
+          <input type="date" x-model="form.deliveryDate">
+        </label>
+        <div class="quickdates">
+          <button type="button" class="chip" x-show="eidDate" @click="quickEid()" x-text="t('beforeEid')"></button>
+          <button type="button" class="chip" @click="quickFriday()" x-text="t('thisFriday')"></button>
+        </div>
+
+        <div class="moneyrow">
+          <label class="fld" :class="{err: formErr && parseNum(form.price)===null}">
+            <span x-text="t('price')"></span>
+            <input type="text" inputmode="decimal" x-model="form.price" placeholder="0">
+          </label>
+          <label class="fld">
+            <span x-text="t('advance')"></span>
+            <input type="text" inputmode="decimal" x-model="form.advance" placeholder="0">
+          </label>
+          <div class="balancebox">
+            <span x-text="t('balance')"></span>
+            <strong x-text="t('rs')+' '+money(balance)"></strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Measurements -->
+      <div class="card">
+        <h2 class="card-h"><span class="card-n">3</span><span x-text="t('cardMeasure')"></span>
+          <button class="btn ghost sm ms-auto" x-show="prev" @click="copyPrev()" x-text="t('sameAsLast')"></button>
+        </h2>
+
+        <div class="banner warn" x-show="prev && prevAgeMonths>=12">
+          <span>⏱ <span x-text="t('ageNotice', {n: prevAgeMonths, re: t('reMeasure')})"></span></span>
+        </div>
+
+        <div class="tabs">
+          <template x-for="tb in tabs" :key="tb">
+            <button type="button" class="tab" :class="{on: activeTab===tb}" @click="activeTab=tb; activePoint=null"
+                    x-text="tb==='kameez' ? t('tabKameez') : (tb==='shalwar' ? t('tabShalwar') : t('tabCoat'))"></button>
+          </template>
+        </div>
+
+        <!-- garment drawing: kameez / coat -->
+        <div class="drawing" x-show="activeTab!=='shalwar'">
+          <svg viewBox="0 0 320 300" role="img" :aria-label="t('cardMeasure')">
+            <path class="garment" d="M137,30 Q160,46 183,30 L224,42 L270,126 L236,140 L204,100 L216,236 L104,236 L100,100 L84,140 L50,126 L96,42 Z"/>
+            <line class="placket" x1="160" y1="46" x2="160" y2="236"/>
+            <g class="pts" x-html="pointsMarkup()" @click="onPointClick($event)"></g>
+          </svg>
+        </div>
+
+        <!-- garment drawing: shalwar -->
+        <div class="drawing" x-show="activeTab==='shalwar'">
+          <svg viewBox="0 0 320 300" role="img" :aria-label="t('cardMeasure')">
+            <path class="garment" d="M112,34 L208,34 L216,100 L236,266 L192,266 L160,150 L128,266 L84,266 L104,100 Z"/>
+            <line class="placket" x1="112" y1="52" x2="208" y2="52"/>
+            <g class="pts" x-html="pointsMarkup()" @click="onPointClick($event)"></g>
+          </svg>
+        </div>
+
+        <div class="mrows">
+          <template x-for="(f, i) in activeFields" :key="activeTab+f.k">
+            <div class="mrow" :class="{warn: warnings[activeTab+'.'+f.k]}">
+              <div class="mrow-head">
+                <label class="mrow-lbl" :for="'m_'+activeTab+'_'+f.k" x-text="flabel(f)"></label>
+                <span class="mrow-prev" x-show="prevVal(f)" x-text="prevVal(f) ? t('prevShort')+' '+prevVal(f)+' '+t('inUnit') : ''"></span>
+              </div>
+              <div class="mrow-input">
+                <button type="button" class="stepbtn" @click="step(f,-1)" :aria-label="'−'">−</button>
+                <input class="mval" type="text" inputmode="decimal" enterkeyhint="next" placeholder="—"
+                       :id="'m_'+activeTab+'_'+f.k" :data-fk="activeTab+'_'+f.k"
+                       x-model="form.measurements[activeTab][f.k]"
+                       @focus="activePoint=f.k" @input="activePoint=f.k"
+                       @blur="mBlur(f)" @keydown.enter.prevent="focusNext(i)">
+                <button type="button" class="stepbtn" @click="step(f,1)" :aria-label="'+'">＋</button>
+              </div>
+              <div class="mrow-warn" x-show="warnings[activeTab+'.'+f.k]">
+                <span>⚠️</span><span x-text="warnings[activeTab+'.'+f.k]"></span>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- Card 4: Style -->
+      <div class="card">
+        <h2 class="card-h"><span class="card-n">4</span><span x-text="t('cardStyle')"></span></h2>
+
+        <template x-for="cat in ['collar','patti','pockets','cuffs','daaman','shalwarType']" :key="cat">
+          <div class="stylegroup">
+            <div class="fld-lbl" x-text="t(cat)"></div>
+            <div class="tiles">
+              <template x-for="opt in STYLE_OPTS[cat]" :key="opt.k">
+                <button type="button" class="tile" :class="{on: form.style[cat]===opt.k}" @click="form.style[cat]=opt.k">
+                  <span class="tile-g" x-html="styleGlyph(cat, opt.k)"></span>
+                  <span class="tile-lbl" x-text="t(opt.t)"></span>
+                </button>
+              </template>
+            </div>
+          </div>
+        </template>
+
+        <div class="stylegroup">
+          <div class="fld-lbl" x-text="t('fit')"></div>
+          <div class="seg">
+            <template x-for="opt in STYLE_OPTS.fit" :key="opt.k">
+              <button type="button" :class="{on: form.style.fit===opt.k}" @click="form.style.fit=opt.k" x-text="t(opt.t)"></button>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5: Cloth & Notes -->
+      <div class="card">
+        <h2 class="card-h"><span class="card-n">5</span><span x-text="t('cardCloth')"></span></h2>
+        <label class="fld">
+          <span x-text="t('clothMeters')"></span>
+          <input type="text" inputmode="decimal" x-model="form.clothMeters" :placeholder="t('clothPh')">
+        </label>
+
+        <div class="fld-lbl" x-text="t('photos')"></div>
+        <div class="photoactions">
+          <label class="btn ghost">
+            <span>📷 <span x-text="t('camera')"></span></span>
+            <input type="file" accept="image/*" capture="environment" @change="addPhotos($event)" hidden>
+          </label>
+          <label class="btn ghost">
+            <span>🖼 <span x-text="t('gallery')"></span></span>
+            <input type="file" accept="image/*" multiple @change="addPhotos($event)" hidden>
+          </label>
+        </div>
+        <div class="thumbs">
+          <template x-for="(p,i) in (form.photos||[])" :key="i">
+            <div class="thumb">
+              <img :src="p" alt="">
+              <button type="button" class="thumb-x" @click="removePhoto(i)" :aria-label="t('removePhoto')">×</button>
+            </div>
+          </template>
+        </div>
+
+        <label class="fld mt">
+          <span x-text="t('notes')"></span>
+          <textarea x-model="form.notes" rows="3" :placeholder="t('notesPh')"></textarea>
+        </label>
+      </div>
+
+      <!-- fixed bottom bar -->
+      <div class="formbar">
+        <button class="btn ghost" @click="cancelForm()" x-text="t('cancel')"></button>
+        <button class="btn primary big grow" @click="openReview()" x-text="t('save')"></button>
+      </div>
+    </section>
+
+    <!-- ================= REVIEW ================= -->
+    <template x-if="route.name==='review' && form">
+      <section class="page reviewpage">
+        <div class="rev-hero">
+          <div class="rev-token" x-text="'#'+nextTokenPreview"></div>
+          <div class="rev-name" x-text="form.name"></div>
+          <div class="rev-sub" x-text="piecesLabel(form)+' × '+form.suits+' · '+t(form.orderType==='alteration'?'alteration':'newStitch')"></div>
+        </div>
+
+        <div class="rev-grid">
+          <div class="rev-cell"><span x-text="t('deliveryDate')"></span><b x-text="dispDate(form.deliveryDate, lang)"></b></div>
+          <div class="rev-cell"><span x-text="t('price')"></span><b x-text="t('rs')+' '+money(parseNum(form.price)||0)"></b></div>
+          <div class="rev-cell"><span x-text="t('advance')"></span><b x-text="t('rs')+' '+money(parseNum(form.advance)||0)"></b></div>
+          <div class="rev-cell big"><span x-text="t('balance')"></span><b x-text="t('rs')+' '+money(balance)"></b></div>
+        </div>
+
+        <template x-for="tab in tabs" :key="'rev'+tab">
+          <div class="card" x-show="Object.keys(form.measurements[tab]||{}).length">
+            <h3 class="rev-tab" x-text="tab==='kameez'?t('tabKameez'):(tab==='shalwar'?t('tabShalwar'):t('tabCoat'))"></h3>
+            <div class="mgrid">
+              <template x-for="f in FIELDS[tab]" :key="'revf'+f.k">
+                <div class="mcell" x-show="form.measurements[tab][f.k]!==undefined && form.measurements[tab][f.k]!==''"
+                     :class="{edited: changed[tab+'.'+f.k]}">
+                  <span class="mc-lbl" x-text="flabel(f)"></span>
+                  <span class="mc-val" x-text="fmtNum(form.measurements[tab][f.k])"></span>
+                  <span class="edittag" x-show="changed[tab+'.'+f.k]">✎ <span x-text="t('editedTag')"></span></span>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+
+        <div class="card" x-show="Object.keys(form.measurements.kameez||{}).length + Object.keys(form.measurements.shalwar||{}).length + Object.keys(form.measurements.coat||{}).length === 0">
+          <div class="muted" x-text="t('noMeasure')"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="rev-tab" x-text="t('styleLbl')"></h3>
+          <div class="kv">
+            <template x-for="cat in ['collar','patti','pockets','cuffs','daaman','shalwarType','fit']" :key="'s'+cat">
+              <div class="kv-row"><span x-text="t(cat)"></span><b x-text="styleLabel(cat, form.style[cat])"></b></div>
+            </template>
+          </div>
+          <div class="kv" x-show="form.clothMeters">
+            <div class="kv-row"><span x-text="t('clothLbl')"></span><b x-text="form.clothMeters+' m'"></b></div>
+          </div>
+          <div class="kv" x-show="form.notes">
+            <div class="kv-row"><span x-text="t('notesLbl')"></span><b x-text="form.notes"></b></div>
+          </div>
+          <div class="thumbs" x-show="(form.photos||[]).length">
+            <template x-for="(p,i) in (form.photos||[])" :key="'rp'+i">
+              <div class="thumb"><img :src="p" alt=""></div>
+            </template>
+          </div>
+        </div>
+
+        <div class="err-msg" x-show="formErr" x-text="t('missingFields')"></div>
+
+        <div class="formbar">
+          <button class="btn ghost" @click="go('#/new')" x-text="t('editOrder')"></button>
+          <button class="btn primary big grow" @click="confirmSave()" x-text="t('confirmSave')"></button>
+        </div>
+      </section>
+    </template>
+
+    <!-- ================= ORDER DETAIL ================= -->
+    <template x-if="route.name==='order' && detailOrder">
+      <section class="page detailpage" x-data="{ get o(){ return detailOrder } }">
+        <div class="det-hero">
+          <div class="det-token" x-text="'#'+o.token"></div>
+          <div class="det-name" x-text="o.name"></div>
+          <div class="det-phone muted" x-text="o.phone"></div>
+          <div class="status-pill big" :class="'st-'+o.status">
+            <span class="sp-ico" x-text="statusIcon(o)"></span><span x-text="statusLabel(o)"></span>
+          </div>
+        </div>
+
+        <div class="rev-grid">
+          <div class="rev-cell"><span x-text="t('deliveryDate')"></span><b :class="dueClass(o)" x-text="dueLabel(o)"></b></div>
+          <div class="rev-cell"><span x-text="t('suitsLbl')"></span><b x-text="o.suits+' · '+piecesLabel(o)"></b></div>
+          <div class="rev-cell"><span x-text="t('price')"></span><b x-text="t('rs')+' '+money(o.price)"></b></div>
+          <div class="rev-cell"><span x-text="t('advance')"></span><b x-text="t('rs')+' '+money(o.advance)"></b></div>
+          <div class="rev-cell big"><span x-text="t('balance')"></span><b x-text="t('rs')+' '+money(o.balance)"></b></div>
+          <div class="rev-cell"><span x-text="t('takenOn')"></span><b x-text="dispDate(isoOf(new Date(o.takenAt||Date.now())), lang)"></b></div>
+        </div>
+
+        <template x-for="tab in ['kameez','shalwar','coat']" :key="'d'+tab">
+          <div class="card" x-show="Object.keys((o.measurements||{})[tab]||{}).length">
+            <h3 class="rev-tab" x-text="tab==='kameez'?t('tabKameez'):(tab==='shalwar'?t('tabShalwar'):t('tabCoat'))"></h3>
+            <div class="mgrid">
+              <template x-for="f in FIELDS[tab]" :key="'df'+f.k">
+                <div class="mcell" x-show="o.measurements[tab][f.k]!==undefined">
+                  <span class="mc-lbl" x-text="flabel(f)"></span>
+                  <span class="mc-val" x-text="fmtNum(o.measurements[tab][f.k])"></span>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+
+        <div class="card">
+          <h3 class="rev-tab" x-text="t('styleLbl')"></h3>
+          <div class="kv">
+            <template x-for="cat in ['collar','patti','pockets','cuffs','daaman','shalwarType','fit']" :key="'ds'+cat">
+              <div class="kv-row"><span x-text="t(cat)"></span><b x-text="styleLabel(cat, (o.style||{})[cat])"></b></div>
+            </template>
+            <div class="kv-row" x-show="o.clothMeters"><span x-text="t('clothLbl')"></span><b x-text="o.clothMeters+' m'"></b></div>
+            <div class="kv-row" x-show="o.notes"><span x-text="t('notesLbl')"></span><b x-text="o.notes"></b></div>
+          </div>
+          <div class="thumbs" x-show="(o.photos||[]).length">
+            <template x-for="(p,i) in (o.photos||[])" :key="'dp'+i">
+              <div class="thumb"><img :src="p" alt=""></div>
+            </template>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="rev-tab" x-text="t('statusLog')"></h3>
+          <div class="log">
+            <template x-for="(s,i) in (o.statusLog||[])" :key="'log'+i">
+              <div class="log-row">
+                <span x-text="(STATUSES.find(x=>x.k===s.k)||{}).icon || ''"></span>
+                <span x-text="t('st'+(s.k||'received')[0].toUpperCase()+(s.k||'received').slice(1))"></span>
+                <span class="muted" x-text="new Date(s.at).toLocaleString(lang==='ur'?'ur-PK-u-nu-latn':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <div class="det-actions">
+          <button class="btn primary big grow" x-show="o.status!=='delivered'" @click="advance(o)" x-text="t('advanceStatus')"></button>
+          <button class="btn ghost" @click="shareWhatsApp(o,'slip')" x-text="t('shareOrder')"></button>
+          <button class="btn ghost" x-show="o.status==='ready' || o.status==='delivered'" @click="shareWhatsApp(o,'ready')" x-text="t('shareReady')"></button>
+          <button class="btn ghost" @click="receiptOrder=o" x-text="t('slip')"></button>
+          <button class="btn danger" @click="askDelete()" x-text="t('deleteOrder')"></button>
+        </div>
+      </section>
+    </template>
+
+    <!-- ================= CUSTOMERS ================= -->
+    <section class="page" x-show="route.name==='customers'">
+      <div class="searchrow">
+        <input type="search" x-model="custQ" :placeholder="t('searchHint')" :aria-label="t('search')">
+      </div>
+      <div class="custlist">
+        <template x-for="c in customerList" :key="c.id">
+          <button class="custrow" @click="go('#/customer/'+c.id)">
+            <span class="cust-av" x-text="(c.name||'?').trim().charAt(0)"></span>
+            <span class="cust-main">
+              <b x-text="c.name"></b>
+              <span class="muted small" x-text="c.phone"></span>
+            </span>
+            <span class="cust-meta muted small">
+              <span x-text="ordersOf(c.id).length+' '+t('ordersCount')"></span>
+            </span>
+          </button>
+        </template>
+        <div class="empty" x-show="!customerList.length">
+          <div class="empty-ico">👥</div>
+          <div x-text="custQ ? t('noResults') : t('noCustomers')"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CUSTOMER DETAIL ================= -->
+    <template x-if="route.name==='customer' && detailCustomer">
+      <section class="page" x-data="{ get c(){ return detailCustomer } }">
+        <div class="det-hero">
+          <div class="det-name" x-text="c.name"></div>
+          <div class="det-phone muted" x-text="c.phone"></div>
+          <div class="muted" x-text="t(c.profile==='ladies'?'ladies':'gents')"></div>
+        </div>
+        <div class="det-actions">
+          <button class="btn primary big grow" @click="startOrderFor(c)" x-text="t('newOrderFor')"></button>
+        </div>
+        <div class="orderlist">
+          <template x-for="o in ordersOf(c.id)" :key="'co'+o.id">
+            <article class="ordercard" @click="go('#/order/'+o.id)">
+              <div class="oc-row1">
+                <span class="tok" x-text="'#'+o.token"></span>
+                <span class="oc-name" x-text="piecesLabel(o)"></span>
+                <span class="status-pill" :class="'st-'+o.status">
+                  <span class="sp-ico" x-text="statusIcon(o)"></span><span x-text="statusLabel(o)"></span>
+                </span>
+              </div>
+              <div class="oc-row3">
+                <span class="oc-due" :class="dueClass(o)" x-text="dueLabel(o)"></span>
+                <span class="oc-bal" :class="{paid: !o.balance}" x-text="balanceLabel(o)"></span>
+              </div>
+            </article>
+          </template>
+          <div class="empty" x-show="!ordersOf(c.id).length"><div class="empty-ico">🧾</div><div x-text="t('noOrders')"></div></div>
+        </div>
+      </section>
+    </template>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="page" x-show="route.name==='settings'">
+      <div class="card">
+        <h2 class="card-h" x-text="t('shopInfo')"></h2>
+        <label class="fld"><span x-text="t('shopName')"></span><input type="text" x-model="shop.name"></label>
+        <label class="fld"><span x-text="t('yourPhone')"></span><input type="tel" inputmode="tel" x-model="shop.phone"></label>
+        <button class="btn primary" @click="saveShopInfo()" x-text="t('save')"></button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-h" x-text="t('appearance')"></h2>
+        <div class="fld-lbl" x-text="t('language')"></div>
+        <div class="seg">
+          <button type="button" :class="{on: lang==='en'}" @click="setLang('en')">English</button>
+          <button type="button" :class="{on: lang==='ur'}" @click="setLang('ur')">اردو</button>
+        </div>
+        <div class="fld-lbl" x-text="t('theme')"></div>
+        <div class="seg">
+          <template x-for="v in ['light','dark','system']" :key="v">
+            <button type="button" :class="{on: theme===v}" @click="setTheme(v)" x-text="t(v)"></button>
+          </template>
+        </div>
+        <div class="fld-lbl" x-text="t('textSize')"></div>
+        <div class="seg">
+          <template x-for="v in ['default','large','extraLarge']" :key="v">
+            <button type="button" :class="{on: textSize===v}" @click="setTextSize(v)" x-text="t(v)"></button>
+          </template>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-h" x-text="t('backup')"></h2>
+        <div class="stack">
+          <button class="btn ghost" @click="exportData()" x-text="t('exportData')"></button>
+          <label class="btn ghost">
+            <span x-text="t('importData')"></span>
+            <input type="file" accept="application/json,.json" @change="importFromFile($event)" hidden>
+          </label>
+          <div class="muted small" x-text="t('importWarn')"></div>
+          <button class="btn ghost" @click="loadSampleData()" x-text="t('sampleData')"></button>
+          <div class="muted small" x-text="t('sampleWarn')"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-h" x-text="t('security')"></h2>
+        <div class="grid2">
+          <label class="fld"><span x-text="t('currentPin')"></span>
+            <input type="password" inputmode="numeric" maxlength="4" x-model="pinForm.cur" class="pin-input"></label>
+          <label class="fld"><span x-text="t('newPin')"></span>
+            <input type="password" inputmode="numeric" maxlength="4" x-model="pinForm.n1" class="pin-input"></label>
+          <label class="fld"><span x-text="t('confirmPin')"></span>
+            <input type="password" inputmode="numeric" maxlength="4" x-model="pinForm.n2" class="pin-input"></label>
+        </div>
+        <div class="err-msg" x-show="pinForm.err" x-text="pinForm.msg"></div>
+        <div class="ok-msg" x-show="!pinForm.err && pinForm.msg" x-text="pinForm.msg"></div>
+        <div class="row-gap">
+          <button class="btn primary" @click="changePin()" x-text="t('changePin')"></button>
+          <button class="btn ghost" @click="lockNow()" x-text="t('lockNow')"></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-h" x-text="t('about')"></h2>
+        <p class="muted" x-text="t('aboutText')"></p>
+        <p class="muted small">Darzi Register · MVP · v1.0</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- bottom tab bar -->
+  <nav class="tabbar" x-show="['orders','customers','settings','order','customer'].includes(route.name)">
+    <button :class="{on: route.name==='orders'}" @click="go('#/orders')">
+      <span class="tb-ico">📋</span><span x-text="t('navOrders')"></span></button>
+    <button :class="{on: route.name==='customers' || route.name==='customer'}" @click="go('#/customers')">
+      <span class="tb-ico">👥</span><span x-text="t('navCustomers')"></span></button>
+    <button :class="{on: route.name==='settings'}" @click="go('#/settings')">
+      <span class="tb-ico">⚙️</span><span x-text="t('navSettings')"></span></button>
+  </nav>
+
+</div>
+</template>
+
+<!-- ============ RECEIPT / SLIP MODAL ============ -->
+<template x-if="receiptOrder">
+  <div class="modal" @click.self="receiptOrder=null">
+    <div class="sheet">
+      <div class="slip receipt-print">
+        <div class="slip-shop" x-text="shop.name || t('appName')"></div>
+        <div class="slip-token" x-text="'#'+receiptOrder.token"></div>
+        <div class="slip-rows">
+          <div class="slip-row"><span x-text="t('name')"></span><b x-text="receiptOrder.name"></b></div>
+          <div class="slip-row"><span x-text="t('mobile')"></span><b x-text="receiptOrder.phone"></b></div>
+          <div class="slip-row"><span x-text="t('pieces')"></span><b x-text="piecesLabel(receiptOrder)+' ×'+receiptOrder.suits"></b></div>
+          <div class="slip-row"><span x-text="t('deliveryDate')"></span><b x-text="dispDate(receiptOrder.deliveryDate, lang)"></b></div>
+          <div class="slip-row"><span x-text="t('price')"></span><b x-text="t('rs')+' '+money(receiptOrder.price)"></b></div>
+          <div class="slip-row"><span x-text="t('advance')"></span><b x-text="t('rs')+' '+money(receiptOrder.advance)"></b></div>
+          <div class="slip-row big"><span x-text="t('balance')"></span><b x-text="t('rs')+' '+money(receiptOrder.balance)"></b></div>
+          <div class="slip-row"><span x-text="t('takenOn')"></span><b x-text="dispDate(isoOf(new Date(receiptOrder.takenAt||Date.now())), lang)"></b></div>
+        </div>
+        <div class="slip-foot" x-text="shop.name+' · '+t('slip')"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn primary grow" @click="shareWhatsApp(receiptOrder,'slip')">💬 <span x-text="t('shareWhatsApp')"></span></button>
+        <button class="btn ghost" @click="printReceipt()">🖨 <span x-text="t('printSlip')"></span></button>
+        <button class="btn ghost" @click="copyReceipt(receiptOrder)" x-text="t('copyText')"></button>
+        <button class="btn ghost" @click="receiptOrder=null" x-text="t('done')"></button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- ============ CONFIRM MODAL ============ -->
+<template x-if="confirm">
+  <div class="modal" @click.self="confirm=null">
+    <div class="sheet narrow">
+      <div class="confirm-msg" x-text="confirm.msg"></div>
+      <div class="modal-actions">
+        <button class="btn ghost grow" @click="confirm=null" x-text="t('cancel')"></button>
+        <button class="btn primary grow" @click="runConfirm()" x-text="t('yes')"></button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" x-show="toast" x-transition.opacity>
+  <span x-text="toast ? toast.msg : ''"></span>
+  <button class="toast-undo" x-show="toast && toast.undo" @click="doUndo()" x-text="t('undo')"></button>
+</div>
+
+<script src="store.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+<script src="vendor/alpine.min.js" defer></script>
+</body>
+</html>
