@@ -40,6 +40,25 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
+  // navigations: network-first so new deployments land immediately,
+  // falling back to the cached shell when offline
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(req).then((hit) => hit || caches.match('./index.html'))
+        )
+    );
+    return;
+  }
+
   // same-origin: cache-first, refresh in background
   if (url.origin === location.origin) {
     e.respondWith(
