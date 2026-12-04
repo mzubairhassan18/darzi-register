@@ -121,6 +121,8 @@ const I18N = {
     confirmSub: 'Check once before it goes to the cloth',
     confirmSave: 'Confirm & Save',
     editOrder: 'Back to edit',
+    reviewOrder: 'Review order',
+    viewCustomer: 'View customer',
     takenOn: 'Taken on',
     token: 'Token',
     missingFields: 'Please fill required fields',
@@ -218,6 +220,7 @@ const I18N = {
     close: 'Close',
     delete: 'Delete',
     back: 'Back',
+    next: 'Next',
     search: 'Search',
     yes: 'Yes',
     updateReady: 'New version ready — refresh',
@@ -335,6 +338,8 @@ const I18N = {
     confirmSub: 'کپڑے پر جانے سے پہلے ایک بار دیکھیں',
     confirmSave: 'محفوظ کریں',
     editOrder: 'ترمیم کریں',
+    reviewOrder: 'آرڈر کا جائزہ',
+    viewCustomer: 'گاہک کی تفصیل',
     takenOn: 'تاریخ',
     token: 'ٹوکن',
     missingFields: 'ضروری خانے بھریں',
@@ -424,6 +429,7 @@ const I18N = {
     close: 'بند کریں',
     delete: 'حذف کریں',
     back: 'واپس',
+    next: 'اگلا',
     search: 'تلاش',
     yes: 'ہاں',
     updateReady: 'نیا ورژن تیار — ریفریش',
@@ -475,11 +481,11 @@ const PIECES = [
 ];
 
 const STATUSES = [
-  { k: 'received', en: 'Received', ur: 'وصولی', icon: '📥' },
-  { k: 'cutting', en: 'Cutting', ur: 'کٹنگ', icon: '✂️' },
-  { k: 'stitching', en: 'Stitching', ur: 'سلائی', icon: '🧵' },
-  { k: 'ready', en: 'Ready', ur: 'تیار', icon: '✅' },
-  { k: 'delivered', en: 'Delivered', ur: 'ڈیلیورڈ', icon: '✔️' },
+  { k: 'received', en: 'Received', ur: 'وصولی', icon: 'inbox' },
+  { k: 'cutting', en: 'Cutting', ur: 'کٹنگ', icon: 'scissors' },
+  { k: 'stitching', en: 'Stitching', ur: 'سلائی', icon: 'needle' },
+  { k: 'ready', en: 'Ready', ur: 'تیار', icon: 'check-circle' },
+  { k: 'delivered', en: 'Delivered', ur: 'ڈیلیورڈ', icon: 'check-double' },
 ];
 
 const STYLE_OPTS = {

@@ -17,6 +17,108 @@
 </head>
 <body x-data="app" x-cloak>
 
+<!-- ===== inline icon sprite: Lucide-style, 24×24, stroke-based ===== -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-clipboard" viewBox="0 0 24 24">
+    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+    <rect x="8" y="2" width="8" height="4" rx="1"/>
+    <path d="M9 12h6M9 16h6"/>
+  </symbol>
+  <symbol id="i-users" viewBox="0 0 24 24">
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+    <circle cx="9" cy="7" r="4"/>
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+  </symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24">
+    <rect x="3" y="11" width="18" height="11" rx="2"/>
+    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+  </symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24">
+    <rect x="3" y="4" width="18" height="18" rx="2"/>
+    <path d="M16 2v4M8 2v4M3 10h18"/>
+  </symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24">
+    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+    <path d="M12 9v4M12 17h.01"/>
+  </symbol>
+  <symbol id="i-scissors" viewBox="0 0 24 24">
+    <circle cx="6" cy="6" r="3"/>
+    <circle cx="6" cy="18" r="3"/>
+    <path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>
+  </symbol>
+  <symbol id="i-needle" viewBox="0 0 24 24">
+    <circle cx="16.5" cy="7.5" r="3.5"/>
+    <path d="M14 10 5 19"/>
+    <path d="M5 19c-1.7 0-3 1.3-3 3"/>
+  </symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24">
+    <path d="M22 12h-6l-2 3h-4l-2-3H2"/>
+    <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+  </symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24">
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+    <path d="m9 11 3 3L22 4"/>
+  </symbol>
+  <symbol id="i-check-double" viewBox="0 0 24 24">
+    <path d="M18 6 7 17l-5-5"/>
+    <path d="m22 10-7.5 7.5L13 16"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24">
+    <path d="M20 6 9 17l-5-5"/>
+  </symbol>
+  <symbol id="i-file" viewBox="0 0 24 24">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+    <path d="M14 2v6h6"/>
+    <path d="M16 13H8M16 17H8"/>
+  </symbol>
+  <symbol id="i-user" viewBox="0 0 24 24">
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+    <circle cx="12" cy="7" r="4"/>
+  </symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/>
+    <path d="M12 6v6l4 2"/>
+  </symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24">
+    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/>
+    <circle cx="12" cy="13" r="3"/>
+  </symbol>
+  <symbol id="i-image" viewBox="0 0 24 24">
+    <rect x="3" y="3" width="18" height="18" rx="2"/>
+    <circle cx="9" cy="9" r="2"/>
+    <path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>
+  </symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24">
+    <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>
+  </symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24">
+    <path d="M5 3h14v18l-2.33-1.67L14.33 21 12 19.33 9.67 21 7.33 19.33 5 21z"/>
+    <path d="M9 8h6M9 12h6M9 16h4"/>
+  </symbol>
+  <symbol id="i-message" viewBox="0 0 24 24">
+    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+  </symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24">
+    <path d="M6 9V2h12v7"/>
+    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+    <rect x="6" y="14" width="12" height="8"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24">
+    <path d="M12 5v14M5 12h14"/>
+  </symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24">
+    <path d="M5 12h14M13 6l6 6-6 6"/>
+  </symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24">
+    <path d="M19 12H5M11 18l-6-6 6-6"/>
+  </symbol>
+</svg>
+
 <!-- splash -->
 <div class="splash" x-show="!ready">
   <img src="icons/icon-192.png" alt="" width="72" height="72">
@@ -43,7 +145,7 @@
             <span class="lc-small">نام · موبائل · لمبائی</span>
           </button>
         </div>
-        <button class="btn primary big" @click="su.step=2">→</button>
+        <button class="btn primary big" @click="su.step=2" :aria-label="t('next')"><svg class="ico flip" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
       </div>
 
       <!-- step 2: shop + PIN -->
@@ -97,15 +199,18 @@
   <!-- fixed top bar -->
   <header class="topbar">
     <div class="topbar-shop">
-      <img class="brand" src="icons/icon-192.png" alt="" width="26" height="26">
-      <span class="shopname" x-text="shop.name || t('appName')"></span>
+      <button class="iconbtn backbtn" x-show="hasBack" @click="back()" :title="t('back')" :aria-label="t('back')">
+        <svg class="ico flip" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+      </button>
+      <img class="brand" x-show="!hasBack" src="icons/icon-192.png" alt="" width="26" height="26">
+      <span class="shopname" x-show="!hasBack" x-text="shop.name || t('appName')"></span>
+      <span class="pagetitle" x-show="hasBack" x-text="pageTitle"></span>
       <span class="net" :class="online ? 'on' : 'off'" x-text="online ? t('online') : t('offline')"></span>
     </div>
     <div class="topbar-actions">
       <span class="tok-badge" x-show="route.name==='new' || route.name==='review'" x-text="'#'+nextTokenPreview"></span>
-      <span class="tok-badge" x-show="route.name==='order' && detailOrder" x-text="'#'+(detailOrder ? detailOrder.token : '')"></span>
       <button class="langbtn" @click="toggleLang()" x-text="t('langSwitch')"></button>
-      <button class="iconbtn" @click="lockNow()" :title="t('lockNow')" :aria-label="t('lockNow')">🔒</button>
+      <button class="iconbtn" @click="lockNow()" :title="t('lockNow')" :aria-label="t('lockNow')"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg></button>
     </div>
   </header>
 
@@ -113,10 +218,14 @@
 
     <!-- ================= ORDERS ================= -->
     <section class="page" x-show="route.name==='orders'">
+      <div class="pagehead">
+        <h1 x-text="t('navOrders')"></h1>
+        <span class="muted small" x-text="orders.length+' '+t('ordersCount')"></span>
+      </div>
       <div class="stats">
         <div class="stat"><b x-text="stats.pending"></b><span x-text="t('pending')"></span></div>
-        <div class="stat due"><b x-text="stats.dueToday"></b><span>📅 <span x-text="t('dueToday')"></span></span></div>
-        <div class="stat over"><b x-text="stats.overdue"></b><span>⚠️ <span x-text="t('overdue')"></span></span></div>
+        <div class="stat due"><b x-text="stats.dueToday"></b><span><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span x-text="t('dueToday')"></span></span></div>
+        <div class="stat over"><b x-text="stats.overdue"></b><span><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><span x-text="t('overdue')"></span></span></div>
       </div>
 
       <div class="searchrow">
@@ -139,7 +248,7 @@
               <span class="oc-name" x-text="o.name"></span>
               <button class="status-pill" :class="'st-'+o.status" @click.stop="advance(o)"
                       :title="t('statusAdvance')" :aria-label="t('statusAdvance')">
-                <span class="sp-ico" x-text="statusIcon(o)"></span>
+                <span class="sp-ico" x-html="statusIcon(o)"></span>
                 <span x-text="statusLabel(o)"></span>
               </button>
             </div>
@@ -149,26 +258,26 @@
               <span class="oc-type muted" x-text="t(o.orderType==='alteration'?'alteration':'newStitch')"></span>
             </div>
             <div class="oc-row3">
-              <span class="oc-due" :class="dueClass(o)" x-text="dueLabel(o)"></span>
-              <span class="oc-bal" :class="{paid: !o.balance}" x-text="balanceLabel(o)"></span>
+              <span class="oc-due" :class="dueClass(o)" x-html="dueLabel(o)"></span>
+              <span class="oc-bal" :class="{paid: !o.balance}" x-html="balanceLabel(o)"></span>
             </div>
           </article>
         </template>
 
         <div class="empty" x-show="!filteredOrders.length">
-          <div class="empty-ico">🧵</div>
+          <div class="empty-ico"><svg class="ico xl" aria-hidden="true"><use href="#i-clipboard"/></svg></div>
           <div x-text="searchQ ? t('noResults') : t('noOrders')"></div>
           <div class="muted small" x-show="!searchQ" x-text="t('noOrdersHint')"></div>
         </div>
       </div>
 
-      <button class="fab" @click="go('#/new')" :aria-label="t('newOrder')">＋<span class="fab-lbl" x-text="t('newOrder')"></span></button>
+      <button class="fab" @click="go('#/new')" :aria-label="t('newOrder')"><svg class="ico fab-ico" aria-hidden="true"><use href="#i-plus"/></svg><span class="fab-lbl" x-text="t('newOrder')"></span></button>
     </section>
 
     <!-- ================= NEW ORDER FORM ================= -->
     <section class="page formpage" x-show="route.name==='new' && form">
       <div class="draft-banner" x-show="draftNotice">
-        <span>📄 <span x-text="t('draftRestored')"></span></span>
+        <span><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg> <span x-text="t('draftRestored')"></span></span>
         <button class="linkbtn" @click="discardDraft()" x-text="t('discardDraft')"></button>
       </div>
 
@@ -194,7 +303,7 @@
         </div>
 
         <div class="banner" x-show="retBanner && matchedCust">
-          <span>👤 <span x-text="t('returning')"></span></span>
+          <span><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg> <span x-text="t('returning')"></span></span>
           <span class="banner-actions">
             <button class="btn primary sm" @click="loadCustomerIntoForm(matchedCust)" x-text="t('loadOld')"></button>
             <button class="btn ghost sm" @click="retBanner=false" x-text="t('dismiss')"></button>
@@ -202,12 +311,12 @@
         </div>
 
         <div class="searchbox">
-          <input type="search" x-model="searchQ" :placeholder="t('searchHint')" :aria-label="t('search')" autocomplete="off">
-          <div class="hits" x-show="searchQ && searchHits.length">
+          <input type="search" x-model="formQ" :placeholder="t('searchHint')" :aria-label="t('search')" autocomplete="off">
+          <div class="hits" x-show="formQ && searchHits.length">
             <template x-for="(h,i) in searchHits" :key="i">
               <button type="button" class="hit" @click="pickHit(h)">
                 <span x-text="h.type==='cust' ? h.c.name + ' · ' + h.c.phone : '#'+h.o.token+' · '+h.o.name"></span>
-                <span class="hit-go">→</span>
+                <svg class="hit-go ico flip" aria-hidden="true"><use href="#i-arrow-right"/></svg>
               </button>
             </template>
           </div>
@@ -276,7 +385,7 @@
         </h2>
 
         <div class="banner warn" x-show="prev && prevAgeMonths>=12">
-          <span>⏱ <span x-text="t('ageNotice', {n: prevAgeMonths, re: t('reMeasure')})"></span></span>
+          <span><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> <span x-text="t('ageNotice', {n: prevAgeMonths, re: t('reMeasure')})"></span></span>
         </div>
 
         <div class="tabs">
@@ -321,7 +430,7 @@
                 <button type="button" class="stepbtn" @click="step(f,1)" :aria-label="'+'">＋</button>
               </div>
               <div class="mrow-warn" x-show="warnings[activeTab+'.'+f.k]">
-                <span>⚠️</span><span x-text="warnings[activeTab+'.'+f.k]"></span>
+                <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><span x-text="warnings[activeTab+'.'+f.k]"></span>
               </div>
             </div>
           </template>
@@ -367,11 +476,11 @@
         <div class="fld-lbl" x-text="t('photos')"></div>
         <div class="photoactions">
           <label class="btn ghost">
-            <span>📷 <span x-text="t('camera')"></span></span>
+            <span><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg> <span x-text="t('camera')"></span></span>
             <input type="file" accept="image/*" capture="environment" @change="addPhotos($event)" hidden>
           </label>
           <label class="btn ghost">
-            <span>🖼 <span x-text="t('gallery')"></span></span>
+            <span><svg class="ico" aria-hidden="true"><use href="#i-image"/></svg> <span x-text="t('gallery')"></span></span>
             <input type="file" accept="image/*" multiple @change="addPhotos($event)" hidden>
           </label>
         </div>
@@ -422,7 +531,7 @@
                      :class="{edited: changed[tab+'.'+f.k]}">
                   <span class="mc-lbl" x-text="flabel(f)"></span>
                   <span class="mc-val" x-text="fmtNum(form.measurements[tab][f.k])"></span>
-                  <span class="edittag" x-show="changed[tab+'.'+f.k]">✎ <span x-text="t('editedTag')"></span></span>
+                  <span class="edittag" x-show="changed[tab+'.'+f.k]"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg> <span x-text="t('editedTag')"></span></span>
                 </div>
               </template>
             </div>
@@ -469,18 +578,23 @@
           <div class="det-token" x-text="'#'+o.token"></div>
           <div class="det-name" x-text="o.name"></div>
           <div class="det-phone muted" x-text="o.phone"></div>
+          <button type="button" class="linkbtn det-custlink" x-show="o.customerId"
+                  @click="go('#/customer/'+o.customerId)">
+            <span x-text="t('viewCustomer')"></span>
+            <svg class="ico flip" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </button>
           <div class="status-pill big" :class="'st-'+o.status">
-            <span class="sp-ico" x-text="statusIcon(o)"></span><span x-text="statusLabel(o)"></span>
+            <span class="sp-ico" x-html="statusIcon(o)"></span><span x-text="statusLabel(o)"></span>
           </div>
         </div>
 
         <div class="rev-grid">
-          <div class="rev-cell"><span x-text="t('deliveryDate')"></span><b :class="dueClass(o)" x-text="dueLabel(o)"></b></div>
+          <div class="rev-cell"><span x-text="t('deliveryDate')"></span><b :class="dueClass(o)" x-html="dueLabel(o)"></b></div>
           <div class="rev-cell"><span x-text="t('suitsLbl')"></span><b x-text="o.suits+' · '+piecesLabel(o)"></b></div>
           <div class="rev-cell"><span x-text="t('price')"></span><b x-text="t('rs')+' '+money(o.price)"></b></div>
           <div class="rev-cell"><span x-text="t('advance')"></span><b x-text="t('rs')+' '+money(o.advance)"></b></div>
-          <div class="rev-cell big"><span x-text="t('balance')"></span><b x-text="t('rs')+' '+money(o.balance)"></b></div>
           <div class="rev-cell"><span x-text="t('takenOn')"></span><b x-text="dispDate(isoOf(new Date(o.takenAt||Date.now())), lang)"></b></div>
+          <div class="rev-cell big"><span x-text="t('balance')"></span><b x-text="t('rs')+' '+money(o.balance)"></b></div>
         </div>
 
         <template x-for="tab in ['kameez','shalwar','coat']" :key="'d'+tab">
@@ -518,7 +632,7 @@
           <div class="log">
             <template x-for="(s,i) in (o.statusLog||[])" :key="'log'+i">
               <div class="log-row">
-                <span x-text="(STATUSES.find(x=>x.k===s.k)||{}).icon || ''"></span>
+                <span class="log-ico" x-html="logIcon(s.k)"></span>
                 <span x-text="t('st'+(s.k||'received')[0].toUpperCase()+(s.k||'received').slice(1))"></span>
                 <span class="muted" x-text="new Date(s.at).toLocaleString(lang==='ur'?'ur-PK-u-nu-latn':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})"></span>
               </div>
@@ -528,9 +642,11 @@
 
         <div class="det-actions">
           <button class="btn primary big grow" x-show="o.status!=='delivered'" @click="advance(o)" x-text="t('advanceStatus')"></button>
-          <button class="btn ghost" @click="shareWhatsApp(o,'slip')" x-text="t('shareOrder')"></button>
-          <button class="btn ghost" x-show="o.status==='ready' || o.status==='delivered'" @click="shareWhatsApp(o,'ready')" x-text="t('shareReady')"></button>
-          <button class="btn ghost" @click="receiptOrder=o" x-text="t('slip')"></button>
+          <div class="det-sec">
+            <button class="btn ghost" @click="shareWhatsApp(o,'slip')" x-text="t('shareOrder')"></button>
+            <button class="btn ghost" x-show="o.status==='ready' || o.status==='delivered'" @click="shareWhatsApp(o,'ready')" x-text="t('shareReady')"></button>
+            <button class="btn ghost" @click="receiptOrder=o" x-text="t('slip')"></button>
+          </div>
           <button class="btn danger" @click="askDelete()" x-text="t('deleteOrder')"></button>
         </div>
       </section>
@@ -538,6 +654,10 @@
 
     <!-- ================= CUSTOMERS ================= -->
     <section class="page" x-show="route.name==='customers'">
+      <div class="pagehead">
+        <h1 x-text="t('navCustomers')"></h1>
+        <span class="muted small" x-text="customerList.length+' '+t('navCustomers')"></span>
+      </div>
       <div class="searchrow">
         <input type="search" x-model="custQ" :placeholder="t('searchHint')" :aria-label="t('search')">
       </div>
@@ -555,7 +675,7 @@
           </button>
         </template>
         <div class="empty" x-show="!customerList.length">
-          <div class="empty-ico">👥</div>
+          <div class="empty-ico"><svg class="ico xl" aria-hidden="true"><use href="#i-users"/></svg></div>
           <div x-text="custQ ? t('noResults') : t('noCustomers')"></div>
         </div>
       </div>
@@ -569,6 +689,11 @@
           <div class="det-phone muted" x-text="c.phone"></div>
           <div class="muted" x-text="t(c.profile==='ladies'?'ladies':'gents')"></div>
         </div>
+        <div class="rev-grid">
+          <div class="rev-cell"><span x-text="t('ordersCount')"></span><b x-text="custStats(c.id).n"></b></div>
+          <div class="rev-cell"><span x-text="t('stDelivered')"></span><b x-text="custStats(c.id).delivered"></b></div>
+          <div class="rev-cell big"><span x-text="t('balance')"></span><b x-text="t('rs')+' '+money(custStats(c.id).due)"></b></div>
+        </div>
         <div class="det-actions">
           <button class="btn primary big grow" @click="startOrderFor(c)" x-text="t('newOrderFor')"></button>
         </div>
@@ -579,22 +704,25 @@
                 <span class="tok" x-text="'#'+o.token"></span>
                 <span class="oc-name" x-text="piecesLabel(o)"></span>
                 <span class="status-pill" :class="'st-'+o.status">
-                  <span class="sp-ico" x-text="statusIcon(o)"></span><span x-text="statusLabel(o)"></span>
+                  <span class="sp-ico" x-html="statusIcon(o)"></span><span x-text="statusLabel(o)"></span>
                 </span>
               </div>
               <div class="oc-row3">
-                <span class="oc-due" :class="dueClass(o)" x-text="dueLabel(o)"></span>
-                <span class="oc-bal" :class="{paid: !o.balance}" x-text="balanceLabel(o)"></span>
+                <span class="oc-due" :class="dueClass(o)" x-html="dueLabel(o)"></span>
+                <span class="oc-bal" :class="{paid: !o.balance}" x-html="balanceLabel(o)"></span>
               </div>
             </article>
           </template>
-          <div class="empty" x-show="!ordersOf(c.id).length"><div class="empty-ico">🧾</div><div x-text="t('noOrders')"></div></div>
+          <div class="empty" x-show="!ordersOf(c.id).length"><div class="empty-ico"><svg class="ico xl" aria-hidden="true"><use href="#i-receipt"/></svg></div><div x-text="t('noOrders')"></div></div>
         </div>
       </section>
     </template>
 
     <!-- ================= SETTINGS ================= -->
     <section class="page" x-show="route.name==='settings'">
+      <div class="pagehead">
+        <h1 x-text="t('navSettings')"></h1>
+      </div>
       <div class="card">
         <h2 class="card-h" x-text="t('shopInfo')"></h2>
         <label class="fld"><span x-text="t('shopName')"></span><input type="text" x-model="shop.name"></label>
@@ -666,12 +794,12 @@
 
   <!-- bottom tab bar -->
   <nav class="tabbar" x-show="['orders','customers','settings','order','customer'].includes(route.name)">
-    <button :class="{on: route.name==='orders'}" @click="go('#/orders')">
-      <span class="tb-ico">📋</span><span x-text="t('navOrders')"></span></button>
+    <button :class="{on: route.name==='orders' || route.name==='order'}" @click="go('#/orders')">
+      <svg class="tb-ico" aria-hidden="true"><use href="#i-clipboard"/></svg><span x-text="t('navOrders')"></span></button>
     <button :class="{on: route.name==='customers' || route.name==='customer'}" @click="go('#/customers')">
-      <span class="tb-ico">👥</span><span x-text="t('navCustomers')"></span></button>
+      <svg class="tb-ico" aria-hidden="true"><use href="#i-users"/></svg><span x-text="t('navCustomers')"></span></button>
     <button :class="{on: route.name==='settings'}" @click="go('#/settings')">
-      <span class="tb-ico">⚙️</span><span x-text="t('navSettings')"></span></button>
+      <svg class="tb-ico" aria-hidden="true"><use href="#i-settings"/></svg><span x-text="t('navSettings')"></span></button>
   </nav>
 
 </div>
@@ -697,8 +825,8 @@
         <div class="slip-foot" x-text="shop.name+' · '+t('slip')"></div>
       </div>
       <div class="modal-actions">
-        <button class="btn primary grow" @click="shareWhatsApp(receiptOrder,'slip')">💬 <span x-text="t('shareWhatsApp')"></span></button>
-        <button class="btn ghost" @click="printReceipt()">🖨 <span x-text="t('printSlip')"></span></button>
+        <button class="btn primary grow" @click="shareWhatsApp(receiptOrder,'slip')"><svg class="ico" aria-hidden="true"><use href="#i-message"/></svg> <span x-text="t('shareWhatsApp')"></span></button>
+        <button class="btn ghost" @click="printReceipt()"><svg class="ico" aria-hidden="true"><use href="#i-printer"/></svg> <span x-text="t('printSlip')"></span></button>
         <button class="btn ghost" @click="copyReceipt(receiptOrder)" x-text="t('copyText')"></button>
         <button class="btn ghost" @click="receiptOrder=null" x-text="t('done')"></button>
       </div>

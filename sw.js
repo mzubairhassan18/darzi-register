@@ -1,5 +1,5 @@
 /* Darzi Register — offline shell service worker */
-const CACHE = 'darzi-register-v1';
+const CACHE = 'darzi-register-v2';
 
 const SHELL = [
   './',

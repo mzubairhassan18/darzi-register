@@ -142,6 +142,10 @@ function downloadFile(name, text, type) {
 
 const money = (n) => Number(n || 0).toLocaleString('en-US');
 
+/* inline SVG icon pulled from the sprite in index.html */
+const ico = (name, cls) =>
+  '<svg class="ico' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+
 /* tiny SVG glyphs for style picture-tiles */
 const GLYPHS = {
   collar: {
@@ -200,7 +204,10 @@ document.addEventListener('alpine:init', () => {
     draftNotice: false,
     retBanner: false,
     matchedCust: null,
-    searchQ: '',
+    searchQ: '',       // orders list search
+    formQ: '',         // customer search inside the new-order form
+    orderFrom: 'orders',
+    newFrom: 'orders',
     filter: 'pending',
     custQ: '',
     changed: {},
@@ -337,7 +344,50 @@ document.addEventListener('alpine:init', () => {
     async setTextSize(v) { this.textSize = v; this.applyTextSize(); await Settings.set('textSize', v); },
 
     /* ---------- routing ---------- */
-    go(hash) { location.hash = hash; },
+    go(hash) {
+      // remember where a drill-down was opened from so Back returns there
+      const cur = this.route.name;
+      if (hash.indexOf('#/order/') === 0) {
+        this.orderFrom = cur === 'customer' ? 'customer'
+          : (cur === 'new' || cur === 'review') ? 'new' : 'orders';
+      } else if (hash === '#/new' && cur !== 'review' && cur !== 'order') {
+        this.newFrom = cur === 'customer' ? 'customer' : 'orders';
+      }
+      location.hash = hash;
+    },
+
+    /* ---------- contextual top bar ---------- */
+    get hasBack() {
+      return ['new', 'review', 'order', 'customer'].includes(this.route.name);
+    },
+    get pageTitle() {
+      const r = this.route.name;
+      if (r === 'new') return this.t('newOrder');
+      if (r === 'review') return this.t('reviewOrder');
+      if (r === 'order') return this.detailOrder ? '#' + this.detailOrder.token : this.t('navOrders');
+      if (r === 'customer') return this.detailCustomer ? this.detailCustomer.name : this.t('navCustomers');
+      if (r === 'customers') return this.t('navCustomers');
+      if (r === 'settings') return this.t('navSettings');
+      return this.t('navOrders');
+    },
+    back() {
+      const r = this.route.name;
+      if (r === 'review') { this.go('#/new'); return; }
+      if (r === 'new') {
+        if (this.newFrom === 'customer' && this.form && this.form.customerId) this.go('#/customer/' + this.form.customerId);
+        else this.go('#/orders');
+        return;
+      }
+      if (r === 'order') {
+        const o = this.detailOrder;
+        if (this.orderFrom === 'customer' && o && o.customerId) this.go('#/customer/' + o.customerId);
+        else if (this.orderFrom === 'new') this.go('#/new');
+        else this.go('#/orders');
+        return;
+      }
+      if (r === 'customer') { this.go('#/customers'); return; }
+      this.go('#/orders');
+    },
     onRoute() {
       const prev = this.route;
       const h = (location.hash || '').replace(/^#\/?/, '');
@@ -498,6 +548,7 @@ document.addEventListener('alpine:init', () => {
       if (!this.form.name) this.form.name = c.name || '';
       if (c.profile) this.form.profile = c.profile;
       this.form.phone = c.phone || this.form.phone;
+      this.formQ = '';
       this.retBanner = false;
       this.matchedCust = null;
       await this.loadPrev(c.id);
@@ -515,7 +566,7 @@ document.addEventListener('alpine:init', () => {
       }
     },
     get searchHits() {
-      const q = (this.searchQ || '').trim().toLowerCase();
+      const q = (this.formQ || '').trim().toLowerCase();
       if (!q) return [];
       const nq = q.replace(/\D/g, '');
       const out = [];
@@ -528,6 +579,7 @@ document.addEventListener('alpine:init', () => {
       return out.slice(0, 8);
     },
     pickHit(h) {
+      this.formQ = '';
       if (h.type === 'cust') this.loadCustomerIntoForm(h.c);
       else this.go('#/order/' + h.o.id);
     },
@@ -795,7 +847,8 @@ document.addEventListener('alpine:init', () => {
       return list;
     },
     statusMeta(o) { return STATUSES.find((s) => s.k === o.status) || STATUSES[0]; },
-    statusIcon(o) { return this.statusMeta(o).icon; },
+    statusIcon(o) { return ico(this.statusMeta(o).icon); },
+    logIcon(k) { return ico((STATUSES.find((s) => s.k === k) || STATUSES[0]).icon); },
     statusLabel(o) { const s = this.statusMeta(o); return this.t('st' + s.k[0].toUpperCase() + s.k.slice(1)); },
     dueClass(o) {
       if (o.status === 'delivered' || !o.deliveryDate) return '';
@@ -808,14 +861,14 @@ document.addEventListener('alpine:init', () => {
       if (!o.deliveryDate) return '—';
       if (o.status === 'delivered') return dispDate(o.deliveryDate, this.lang);
       const t = todayISO();
-      if (o.deliveryDate === t) return '📅 ' + this.t('today');
+      if (o.deliveryDate === t) return ico('calendar') + ' ' + this.t('today');
       if (o.deliveryDate === addDays(t, 1)) return this.t('tomorrow');
-      if (o.deliveryDate < t) return '⚠ ' + dispDate(o.deliveryDate, this.lang);
+      if (o.deliveryDate < t) return ico('alert') + ' ' + dispDate(o.deliveryDate, this.lang);
       return dispDate(o.deliveryDate, this.lang);
     },
     balanceLabel(o) {
       const paid = !o.balance || o.balance <= 0;
-      return (paid ? '✔ ' : '') + this.t('rs') + ' ' + money(o.balance);
+      return (paid ? ico('check') : '') + this.t('rs') + ' ' + money(o.balance);
     },
     piecesLabel(o) { return (o.pieces || []).map((p) => this.pieceName(p)).join(', '); },
     async advance(o) {
@@ -860,6 +913,14 @@ document.addEventListener('alpine:init', () => {
     },
     ordersOf(id) {
       return this.orders.filter((o) => o.customerId === id).sort((a, b) => (b.takenAt || 0) - (a.takenAt || 0));
+    },
+    custStats(id) {
+      const os = this.ordersOf(id);
+      return {
+        n: os.length,
+        delivered: os.filter((o) => o.status === 'delivered').length,
+        due: os.reduce((s, o) => s + (Number(o.balance) || 0), 0),
+      };
     },
     get detailCustomer() {
       if (this.route.name !== 'customer') return null;
